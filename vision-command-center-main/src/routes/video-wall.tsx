@@ -44,7 +44,7 @@ function VideoWall() {
     [consoleOpen, setConsoleOpen] = useState(true);
   return (
     <>
-      <PageHeading title="Video Wall" subtitle="Latest sampled frames · no live camera relay">
+      <PageHeading title="Video Wall" subtitle="Live CCTV · Latest sampled frames">
         <div className="flex gap-1 rounded border p-1">
           {[
             [1, Square],
@@ -82,7 +82,19 @@ function VideoWall() {
                 setConsoleOpen(true);
               }}
             >
-              <CameraImage path={c.last_snapshot_path} demo={c.demo_image} />
+              {c.name.endsWith("CAM 01") ? (
+  <iframe
+    src="http://127.0.0.1:8889/cam1/"
+    title="CAM 01 Live CCTV"
+    className="aspect-video w-full border-0 pointer-events-none"
+    allow="autoplay; fullscreen"
+  />
+) : (
+  <CameraImage
+    path={c.last_snapshot_path}
+    demo={c.demo_image}
+  />
+)}
               <div className="camera-overlay" />
               <div className="absolute left-4 right-4 top-4 flex justify-between">
                 <span className="rounded bg-overlay px-2 py-1 text-[10px] text-chrome-foreground">
