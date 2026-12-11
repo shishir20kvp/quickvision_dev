@@ -37,6 +37,15 @@ export const Route = createFileRoute("/video-wall")({
   }),
   component: VideoWall,
 });
+// Local MediaMTX WebRTC player. A camera named "... CAM 01" plays path cam1,
+// "... CAM 02" plays cam2, and so on up to CAM 10, matching mediamtx.yml paths.
+const LIVE_BASE_URL = "http://127.0.0.1:8889";
+const MAX_LIVE_CAMERAS = 10;
+function liveStreamUrl(name: string) {
+  const match = /CAM\s*0*(\d+)\s*$/i.exec(name);
+  const n = match ? Number(match[1]) : 0;
+  return n >= 1 && n <= MAX_LIVE_CAMERAS ? `${LIVE_BASE_URL}/cam${n}/` : null;
+}
 function VideoWall() {
   const { data } = useWorkspace(),
     [grid, setGrid] = useState(2),
@@ -73,7 +82,7 @@ function VideoWall() {
       <div
         className={`grid gap-4 ${grid === 1 ? "grid-cols-1" : grid === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}
       >
-        {data?.cameras.slice(0, grid === 1 ? 1 : 9).map((c) => (
+        {data?.cameras.slice(0, grid === 1 ? 1 : 12).map((c) => (
           <article key={c.id} className="panel overflow-hidden">
             <div
               className="relative cursor-pointer"
@@ -82,10 +91,10 @@ function VideoWall() {
                 setConsoleOpen(true);
               }}
             >
-              {c.name.endsWith("CAM 01") ? (
+              {liveStreamUrl(c.name) ? (
   <iframe
-    src="http://127.0.0.1:8889/cam1/"
-    title="CAM 01 Live CCTV"
+    src={liveStreamUrl(c.name)!}
+    title={`${c.name} Live CCTV`}
     className="aspect-video w-full border-0 pointer-events-none"
     allow="autoplay; fullscreen"
   />
